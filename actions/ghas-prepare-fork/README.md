@@ -85,8 +85,12 @@ preserve. Aucun deploiement, suppression de fork ou analyse distante n'est lance
 
 ## Migration et limites
 
-Les anciens workflows `.github/workflows/ghas-*.yml` sont des adaptateurs
-temporaires. Les nouveaux depots doivent appeler les actions depuis leurs jobs.
+Les anciens workflows `.github/workflows/ghas-*.yml` ne sont pas livres dans
+la bibliotheque. Chaque depot appelant porte ses propres jobs et evenements,
+en utilisant les actions dans ses steps. Installer le modele d'administration
+dans un autre depot autorise ; la bibliotheque ne fournit pas de bouton Run
+workflow GHAS. Migrer les anciens appels workflow_call avant de publier leur
+suppression sur une branche utilisee par des consumers.
 Les anciens workflows possedent des preuves historiques distinctes. Le preview,
 l'installation sur une branche et la verification des variables de cette action
 ont ete testes sur le fork cluster : voir les

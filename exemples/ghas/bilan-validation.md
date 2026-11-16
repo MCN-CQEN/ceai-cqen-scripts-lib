@@ -1,12 +1,14 @@
 # Bilan de validation GHAS
 
-Etat au 2026-11-10. Cible pilote :
+Etat au 2026-11-11. Cible pilote :
 `MCN-CQEN/ceai-cqen-labinfra-cluster-ghas`, ID `1435756700`, branche par defaut
 `dev`. Bibliotheque : PR 38, integration finale soumise a revue et approbation.
 
 La solution utilise des actions composites sous `actions/`, conformement a
-la structure de la bibliotheque. Les anciens workflows restent des adaptateurs
-temporaires pour les consumers existants, pas l'interface conseillee.
+la structure de la bibliotheque. Aucun workflow GHAS n'est livre sous
+`.github/workflows` : les anciens adaptateurs et la CI GHAS specifique sont
+retires. Les workflows appelants et d'administration doivent etre dans les
+depots externes. Les workflows preexistants sans rapport avec GHAS sont preserves.
 Voir les [preuves de migration](./preuves/composite-actions-validation.md).
 
 ## Criteres d'acceptation
@@ -30,7 +32,7 @@ Voir les [preuves de migration](./preuves/composite-actions-validation.md).
   sur une branche de proposition, configuration et relecture des deux variables.
 - Dev restee intacte pendant le test d'installation ; le manifeste vulnerable
   present sur dev a ete retire par une PR de nettoyage distincte (13).
-- Exemples et adaptateurs figes sur `8c108cedf0faa03e3ff6cf153ef1b62484a6d8c7`.
+- Exemples figes sur `8c108cedf0faa03e3ff6cf153ef1b62484a6d8c7`.
 - Workflow temporaire de tests retire dans le nettoyage de livraison ; aucune
   cible de test declenchee automatiquement n'est livree.
 - Code du fork jamais execute par la preparation ; la cle App reste dans le
@@ -43,12 +45,17 @@ La bibliotheque ne fusionne aucune proposition ni ne supprime les forks.
 
 ## Restes pour la cloture administrative
 
-1. Publier le nettoyage final, verifier la CI, puis faire approuver la PR 38.
-2. Confirmer avec le responsable que le pilote sur fork satisfait le perimetre
+1. Migrer les consumers des anciens workflows avant de publier leur suppression
+   sur la branche de bibliotheque utilisee. La PR 12 propose cette migration
+   dans le fork pilote ; examiner ses controles et son diff avant fusion.
+2. Publier le nettoyage, verifier les tests locaux et les controles preexistants
+   de la bibliotheque, puis faire approuver la PR 38.
+3. Confirmer avec le responsable que le pilote sur fork satisfait le perimetre
    retenu. Il ne constitue pas une activation GHAS sur le depot source.
-3. Apres fusion de la bibliotheque, verifier le lancement manuel en lecture seule
-   depuis la branche par defaut du depot d'administration.
-4. Exporter les preuves selon les regles internes avant suppression des forks ;
+4. Choisir un depot d'administration externe et autorise. Y installer le workflow
+   appelant et ses credentials, puis verifier son lancement manuel en lecture
+   seule. Aucun lancement GHAS n'est attendu dans la bibliotheque apres fusion.
+5. Exporter les preuves selon les regles internes avant suppression des forks ;
    les liens vers leurs alertes/PR/jobs ne sont pas un archivage autonome complet.
 
 ## Limites et extensions distinctes

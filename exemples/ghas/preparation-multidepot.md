@@ -84,7 +84,8 @@ et `compare-url` sont vides dans ce cas.
 
 1. Publier un commit contenant les nouvelles actions. L'ancien SHA du pilote
    ne suffit pas. Pour les tests de migration, conserver la branche de travail ;
-   avant livraison, figer aussi les appels des exemples/adaptateurs.
+   avant livraison, figer aussi les appels des exemples. Les anciens adaptateurs
+   de la bibliotheque ne sont plus livres : migrer leurs consumers avant retrait.
 2. Installer l'exemple d'administration dans un depot autorise. Renseigner le
    fork cible et le SHA de bibliotheque, puis lancer preview avec les mutations
    desactivees.

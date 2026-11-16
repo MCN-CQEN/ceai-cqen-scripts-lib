@@ -1,5 +1,10 @@
 # Validation des actions composites GHAS
 
+Note de livraison du 2026-11-11 : les workflows utilises pour ces essais restent
+des preuves historiques. Aucun workflow GHAS, y compris les adaptateurs et la
+CI specifique, n'est conserve dans `.github/workflows` de la livraison. Les
+consumers doivent migrer vers les actions avant retrait des anciens fichiers.
+
 Verification des metadonnees GitHub par API le 2026-11-10.
 Les [donnees JSON filtrees](./composite-actions-validation.json) conservent les
 commits, liens, conclusions et sources des observations, sans credential.
@@ -74,8 +79,8 @@ et compte GitHub Actions a la racine et cinq repertoires Terraform.
 
 Les executions composites de scan, la detection Dependency Review suivie du
 retour au vert, le preview, la proposition et la verification des variables sont
-valides sur ce fork. Les references d'exemples et d'adaptateurs sont figees au
-commit teste ; le workflow temporaire de test est retire dans le nettoyage final.
+valides sur ce fork. Les references des exemples sont figees au commit teste ;
+tous les workflows GHAS de la bibliotheque sont retires dans le nettoyage final.
 La publication de ce nettoyage et la revue de la PR 38 restent necessaires.
 
 L'activation facturable avec l'action composite n'a pas ete rejouee sur un depot

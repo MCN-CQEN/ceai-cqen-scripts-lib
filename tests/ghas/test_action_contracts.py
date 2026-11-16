@@ -16,10 +16,8 @@ def document(relative):
 
 
 class ActionContractTests(unittest.TestCase):
-    def test_delivery_adapters_and_examples_pin_library_actions(self):
-        paths = [f".github/workflows/ghas-{name}.yml" for name in
-                 ("codeql", "dependency-review", "prepare-fork")]
-        paths += ["exemples/ghas/security.yml", "exemples/ghas/prepare-fork.yml"]
+    def test_delivery_examples_pin_library_actions(self):
+        paths = ["exemples/ghas/security.yml", "exemples/ghas/prepare-fork.yml"]
         for path in paths:
             workflow = document(path)
             references = [step["uses"] for job in workflow["jobs"].values()
@@ -29,9 +27,10 @@ class ActionContractTests(unittest.TestCase):
             for reference in references:
                 self.assertRegex(reference, r"@[a-f0-9]{40}$", path)
 
-    def test_temporary_pilot_workflows_are_not_delivered(self):
-        for filename in ("ghas-pilot.yml", "ghas-composite-preview-test.yml"):
-            self.assertFalse((ROOT / ".github/workflows" / filename).exists())
+    def test_no_ghas_workflows_are_delivered_in_the_library(self):
+        workflows = ROOT / ".github/workflows"
+        self.assertEqual(list(workflows.glob("ghas-*.yml")), [])
+        self.assertEqual(list(workflows.glob("ghas-*.yaml")), [])
 
     def test_actions_are_step_libraries_not_workflows(self):
         for name in ("ghas-codeql", "ghas-dependency-review", "ghas-prepare-fork"):
@@ -46,14 +45,22 @@ class ActionContractTests(unittest.TestCase):
                         self.assertEqual(step["shell"], "bash")
                         self.assertNotIn("${{", step["run"])
 
-    def test_adapters_delegate_instead_of_implementing_scans(self):
-        for name in ("codeql", "dependency-review", "prepare-fork"):
-            workflow = document(f".github/workflows/ghas-{name}.yml")
-            steps = [step for job in workflow["jobs"].values() for step in job["steps"]]
-            uses = [step.get("uses", "") for step in steps]
-            self.assertTrue(any(f"/actions/ghas-{name}@" in use for use in uses))
-            self.assertFalse(any(use.startswith(("github/codeql-action/", "actions/dependency-review-action@"))
-                                 for use in uses))
+    def test_caller_examples_match_action_input_contracts(self):
+        prefix = "MCN-CQEN/ceai-cqen-scripts-lib/"
+        for path in ("exemples/ghas/security.yml", "exemples/ghas/prepare-fork.yml"):
+            workflow = document(path)
+            for job in workflow["jobs"].values():
+                for step in job["steps"]:
+                    reference = step.get("uses", "")
+                    if not reference.startswith(prefix + "actions/ghas-"):
+                        continue
+                    action_path = reference[len(prefix):].split("@", 1)[0]
+                    declared = document(action_path + "/action.yml")["inputs"]
+                    supplied = step.get("with", {})
+                    self.assertFalse(set(supplied) - set(declared), reference)
+                    for name, spec in declared.items():
+                        if spec.get("required") == "true" and "default" not in spec:
+                            self.assertIn(name, supplied, reference)
 
     def test_security_example_owns_jobs_matrix_and_permissions(self):
         workflow = document("exemples/ghas/security.yml")

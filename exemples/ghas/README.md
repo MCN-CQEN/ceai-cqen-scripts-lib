@@ -26,7 +26,7 @@ de la cle GitHub App, d'un environnement AWS ou de `secrets: inherit`.
   depot d'administration de confiance. Il fournit le jeton cible a l'action
   de preparation. La cle PEM reste dans ce depot d'administration, pas dans les forks.
 
-Les exemples et adaptateurs appellent les actions au commit teste
+Les exemples appellent les actions au commit teste
 `8c108cedf0faa03e3ff6cf153ef1b62484a6d8c7`. Le generateur utilise aussi un SHA
 complet. Fournir un commit contenant les trois actions dans `library-sha` ;
 un ancien commit ne contenant que les workflows ne convient pas. Une evolution
@@ -60,19 +60,30 @@ Voir [preparation multi-depot](./preparation-multidepot.md) pour l'inventaire,
 les propositions et les limites. Les licences ne sont pas garanties par le nom
 ou la creation manuelle d'un fork ; aucune politique d'entreprise n'est contournee.
 
-## Compatibilite temporaire
+## Separation entre bibliotheque et workflows appelants
 
-Les workflows `.github/workflows/ghas-codeql.yml`,
-`ghas-dependency-review.yml` et `ghas-prepare-fork.yml` restent presents comme
-adaptateurs pour les appels existants. Leur logique est deleguee aux actions ;
-ils ne sont plus l'interface conseillee pour les nouveaux depots.
-Le workflow de preparation historique conserve le bouton manuel apres
-integration, mais reste limite a la bibliotheque pour la gestion de ses credentials.
-Un autre depot d'administration utilise directement l'action composite.
+La livraison GHAS n'ajoute aucun workflow sous `.github/workflows` dans cette
+bibliotheque, ni adaptateur workflow_call, ni orchestration, ni CI GHAS specifique.
+Les actions composites sous `actions/` sont la seule interface GitHub Actions
+reutilisable du kit. Les YAML sous `exemples/` sont des modeles non executables
+par GitHub tant qu'ils ne sont pas installes dans un depot appelant.
+
+Installer `security.yml` dans `.github/workflows/` du fork a analyser et
+`prepare-fork.yml` dans `.github/workflows/` d'un depot d'administration autorise.
+Ce dernier recoit la variable `GHAS_APP_ID`, le secret `GHAS_APP_PRIVATE_KEY`
+et le declencheur manuel. Apres integration de la bibliotheque, aucun bouton
+de preparation GHAS n'est attendu dans ses propres Actions.
+
+Avant de publier la suppression des anciens workflows sur une branche deja
+utilisee, migrer les appels externes vers les actions composites au SHA teste.
+Un appel `uses: .../.github/workflows/ghas-*.yml@feature/ghas-toolkit` echouera
+si le fichier est retire de cette branche. Les tests et anciens runs restent
+des preuves historiques, pas des points d'entree a relancer.
 
 Le script `scripts/ghas/prepare_files.py` reste une entree CLI de compatibilite.
 L'implementation est maintenant dans `actions/ghas-prepare-fork/`.
-Aucun workflow pilote automatique specifique a un fork n'est ajoute.
+Aucun workflow pilote automatique specifique a un fork n'est ajoute. Les tests
+Python sont executables localement ou depuis la CI d'un depot externe.
 
 ## Validation et exploitation
 
